@@ -12,8 +12,11 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "prek>=0.6.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
 ]
 
 [tool.pytest.ini_options]
@@ -24,10 +27,28 @@ addopts = [
 ]
 
 [tool.coverage.run]
-source = ["bot", "engine", "inference"]
+source = ["."]
 branch = true
+omit = [
+    "tests/*",
+    ".venv/*",
+]
 
 [tool.coverage.report]
+omit = [
+    "tests/*",
+    ".venv/*",
+]
 fail_under = 80
 show_missing = true
 skip_covered = false
+
+[tool.ruff]
+target-version = "py314"
+src = ["bot", "engine", "inference", "tests"]
+
+[tool.ty.environment]
+python-version = "3.14"
+
+[tool.ty.src]
+include = ["bot", "engine", "inference", "main.py", "tests"]
