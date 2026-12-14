@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := test
 
-.PHONY: test lint typecheck pre-commit install-hooks
+.PHONY: test lint typecheck pre-commit install-hooks download-vectors
 
 test:
 	uv run pytest
@@ -17,3 +17,7 @@ pre-commit:
 
 install-hooks:
 	uv run prek install --hook-command "uv run prek"
+
+# Downloads the GoogleNews word2vec vectors (about 1.7 GB) into ~/gensim-data
+download-vectors:
+	uv run python -m gensim.downloader --download word2vec-google-news-300

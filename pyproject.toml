@@ -3,11 +3,15 @@ name = "devil-plan-hidden-word-bot"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
     "aiogram>=3.34.0",
+    "gensim>=4.4.0",
+    "nltk>=3.10.4",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "uuid6>=2025.0.1",
+    "wordfreq>=3.1.1",
 ]
 
 [dependency-groups]
@@ -45,11 +49,11 @@ show_missing = true
 skip_covered = false
 
 [tool.ruff]
-target-version = "py314"
+target-version = "py313"
 src = ["bot", "engine", "inference", "tests"]
 
 [tool.ty.environment]
-python-version = "3.14"
+python-version = "3.13"
 
 [tool.ty.src]
 include = ["bot", "engine", "inference", "main.py", "tests"]
