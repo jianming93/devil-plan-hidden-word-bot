@@ -29,6 +29,14 @@ pythonpath = ["."]
 addopts = [
     "--cov",
     "--cov-report=term-missing",
+    # Only unit tests run by default. Run the others with `make integration-test`
+    # and `make trial-run`.
+    "-m",
+    "not integration",
+]
+markers = [
+    "integration: plays whole games through the real engine and inference code (run with `make integration-test`)",
+    "real_vectors: an integration test that needs the downloaded word vectors (run with `make trial-run`)",
 ]
 
 [tool.coverage.run]

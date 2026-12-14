@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := test
 
-.PHONY: test lint typecheck pre-commit install-hooks download-vectors
+.PHONY: test lint typecheck pre-commit install-hooks download-vectors integration-test trial-run
 
 test:
 	uv run pytest
@@ -21,3 +21,11 @@ install-hooks:
 # Downloads the GoogleNews word2vec vectors (about 1.7 GB) into ~/gensim-data
 download-vectors:
 	uv run python -m gensim.downloader --download word2vec-google-news-300
+
+# Plays whole games on a small built-in vector file. Not part of `make test` or CI.
+integration-test:
+	uv run pytest -m "integration and not real_vectors" --no-cov
+
+# Plays a full 4-player game against the downloaded vectors and prints what happened
+trial-run:
+	uv run pytest -m real_vectors -s -rs --no-cov
