@@ -172,7 +172,8 @@ def prompting_words(game_state: GameState, player_id: str, prompt: str) -> GameS
     )
     if play is None:
         play = SecretWordPlay(
-            prompter_id=player_id, secret_word=prompter.current_secret_word
+            prompter_id=player_id,
+            secret_word=prompter.current_secret_word,
         )
         rounds[-1].plays.append(play)
     # Once an attempt has guesses, further prompts belong to a new attempt
