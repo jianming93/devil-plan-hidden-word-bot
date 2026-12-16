@@ -12,9 +12,10 @@ from uuid6 import uuid7
 from engine.enums import GameStatus, SimilarityMetric, SimilarityMode, WordSource
 
 # The two metrics use different scales, so each has its own default threshold.
-# The cosine value is a starting point and needs tuning against the real vectors.
+# 0.40 lets a fair cosine prompt such as river/stream open guessing. 0.50 was
+# high enough that those prompts failed and the bot often had to give a hint.
 DEFAULT_SIMILARITY_THRESHOLDS = {
-    SimilarityMetric.COSINE: 0.5,
+    SimilarityMetric.COSINE: 0.40,
     SimilarityMetric.RANK: 0.95,
 }
 
@@ -155,7 +156,7 @@ class GameSettings(BaseModel):
         default=DEFAULT_SIMILARITY_THRESHOLDS[SimilarityMetric.COSINE],
         ge=0.0,
         le=1.0,
-        description="The score a prompt must pass to end the prompting. Defaults to 0.5 for cosine and 0.95 for rank.",
+        description="The score a prompt must pass to end the prompting. Defaults to 0.40 for cosine and 0.95 for rank.",
     )
     max_prompt_count: int = Field(
         default=10,

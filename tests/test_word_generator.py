@@ -37,6 +37,8 @@ def _pool_settings(
 
 def _use_wordfreq(monkeypatch: pytest.MonkeyPatch, words: list[str]) -> None:
     monkeypatch.setattr(word_generator, "iter_wordlist", lambda language: iter(words))
+    # These lists are about frequency and cleaning, not part of speech
+    monkeypatch.setattr(word_generator, "is_mainly_noun", lambda word: True)
 
 
 def _use_nltk(
@@ -49,6 +51,7 @@ def _use_nltk(
     monkeypatch.setattr(
         word_generator, "_stop_words", lambda: frozenset(stop_words or set())
     )
+    monkeypatch.setattr(word_generator, "is_mainly_noun", lambda word: True)
 
 
 def test_clean_words_keeps_usable_words_once_in_order() -> None:
@@ -113,6 +116,26 @@ def test_generate_word_pool_rejects_a_pool_shorter_than_the_rounds(
 
     with pytest.raises(ValueError):
         generate_word_pool(_pool_settings(WordSource.NLTK, 3, total_rounds=3))
+
+
+def test_mainly_nouns_are_kept_and_other_words_are_rejected() -> None:
+    assert word_generator.is_mainly_noun("apple")
+    assert word_generator.is_mainly_noun("river")
+    assert not word_generator.is_mainly_noun("goes")
+    assert not word_generator.is_mainly_noun("good")
+    assert not word_generator.is_mainly_noun("make")
+
+
+def test_word_pool_keeps_only_mainly_nouns(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        word_generator,
+        "iter_wordlist",
+        lambda language: iter(["goes", "good", "apple", "make", "river", "stone"]),
+    )
+
+    pool = generate_word_pool(_pool_settings(WordSource.WORDFREQ, 3))
+
+    assert pool == ["apple", "river", "stone"]
 
 
 def test_nltk_corpora_are_read_through_nltk(monkeypatch: pytest.MonkeyPatch) -> None:

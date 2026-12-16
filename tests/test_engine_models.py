@@ -320,7 +320,7 @@ def test_similarity_is_scored_by_cosine_unless_set() -> None:
     settings = GameSettings(similarity_mode=SimilarityMode.WORD2VEC)
 
     assert settings.similarity_metric is SimilarityMetric.COSINE
-    assert settings.similarity_threshold == 0.5
+    assert settings.similarity_threshold == 0.40
 
 
 @pytest.mark.parametrize("metric", [SimilarityMetric.RANK, "RANK"])

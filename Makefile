@@ -1,6 +1,10 @@
 .DEFAULT_GOAL := test
 
-.PHONY: test lint typecheck pre-commit install-hooks download-vectors integration-test trial-run
+.PHONY: run test lint typecheck pre-commit install-hooks download-vectors integration-test trial-run
+
+# Starts the Telegram bot. Needs BOT_TOKEN in .env and the downloaded word vectors.
+run:
+	uv run python main.py
 
 test:
 	uv run pytest

@@ -20,25 +20,31 @@ def generate_word_pool(
 
     The pool size is ``settings.word_pool_size``, which is independent of the
     round count except that settings require it to be at least ``total_rounds``.
-    Wordfreq and hybrid pools hold the most frequent usable words, in frequency
-    order. Hybrid also drops stopwords. The NLTK pool is a random sample of the
-    words corpus, and ``settings.seed`` makes that sample repeatable.
-    ``setup_game`` deals from this pool afterwards.
+    Only words that are mainly nouns are kept, so a secret word is something
+    players can picture. Wordfreq and hybrid pools hold the most frequent of
+    those words, in frequency order. Hybrid also drops stopwords. The NLTK pool
+    is a random sample of the noun words in the words corpus, and
+    ``settings.seed`` makes that sample repeatable. ``setup_game`` deals from
+    this pool afterwards. Prompt words are not drawn from this pool.
     """
     count = settings.word_pool_size
     match settings.word_source:
         case WordSource.WORDFREQ:
-            ranked = clean_words(iter_wordlist("en"), min_length=min_length)
+            ranked = _nouns(clean_words(iter_wordlist("en"), min_length=min_length))
             pool = list(islice(ranked, count))
         case WordSource.HYBRID:
-            ranked = clean_words(
-                iter_wordlist("en"), min_length=min_length, stop_words=_stop_words()
+            ranked = _nouns(
+                clean_words(
+                    iter_wordlist("en"), min_length=min_length, stop_words=_stop_words()
+                )
             )
             pool = list(islice(ranked, count))
         case WordSource.NLTK:
             dictionary = list(
-                clean_words(
-                    _nltk_words(), min_length=min_length, stop_words=_stop_words()
+                _nouns(
+                    clean_words(
+                        _nltk_words(), min_length=min_length, stop_words=_stop_words()
+                    )
                 )
             )
             pool = random.Random(settings.seed).sample(
@@ -71,6 +77,49 @@ def clean_words(
         if lowered.isalpha() and len(lowered) >= min_length:
             seen.add(lowered)
             yield lowered
+
+
+def _nouns(words: Iterable[str]) -> Iterator[str]:
+    """Yield the words that are mainly nouns."""
+    for word in words:
+        if is_mainly_noun(word):
+            yield word
+
+
+def is_mainly_noun(word: str) -> bool:
+    """Return whether ``word`` is used mainly as a noun.
+
+    The exact spelling has to be a WordNet noun lemma, so an inflected form
+    such as ``goes`` is rejected even though WordNet can turn it into ``go``.
+    When WordNet has sense counts, the noun senses must be at least as common
+    as the other senses. With no counts, every exact sense must be a noun.
+    """
+    _ensure_corpus("wordnet")
+    noun_count = 0
+    other_count = 0
+    exact_noun = False
+    exact_other = False
+    for synset in nltk.corpus.wordnet.synsets(word):
+        matched = False
+        for lemma in synset.lemmas():
+            if lemma.name().lower() != word:
+                continue
+            matched = True
+            if synset.pos() == "n":
+                noun_count += lemma.count()
+            else:
+                other_count += lemma.count()
+        if not matched:
+            continue
+        if synset.pos() == "n":
+            exact_noun = True
+        else:
+            exact_other = True
+    if not exact_noun:
+        return False
+    if noun_count + other_count == 0:
+        return not exact_other
+    return noun_count >= other_count
 
 
 def sample_words(
