@@ -146,3 +146,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# The bot's SQLite database
+data/
